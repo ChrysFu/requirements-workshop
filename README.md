@@ -4,15 +4,15 @@
 
 # Requirements Workshop
 
-**Turn ambiguous requests into user-confirmed delivery boundaries before Codex starts building.**
+**Turn ambiguous requests into user-confirmed delivery boundaries before an agent starts building.**
 
 <img src="assets/readme/requirements-workshop-banner.svg" alt="Requirements Workshop: clarify, confirm, then build" width="100%" />
 
-[![CI](https://img.shields.io/github/actions/workflow/status/ChrysFu-FndVent/requirements-workshop/ci.yml?branch=main&style=flat)](https://github.com/ChrysFu-FndVent/requirements-workshop/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/ChrysFu-FndVent/requirements-workshop?style=flat)](https://github.com/ChrysFu-FndVent/requirements-workshop/releases)
-[![License](https://img.shields.io/github/license/ChrysFu-FndVent/requirements-workshop?style=flat)](LICENSE)
-[![Language](https://img.shields.io/github/languages/top/ChrysFu-FndVent/requirements-workshop?style=flat)](https://github.com/ChrysFu-FndVent/requirements-workshop/search?l=Python)
-[![Stars](https://img.shields.io/github/stars/ChrysFu-FndVent/requirements-workshop?style=flat)](https://github.com/ChrysFu-FndVent/requirements-workshop/stargazers)
+[![CI](https://img.shields.io/github/actions/workflow/status/ChrysFu/requirements-workshop/ci.yml?branch=main&style=flat)](https://github.com/ChrysFu/requirements-workshop/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/ChrysFu/requirements-workshop?style=flat)](https://github.com/ChrysFu/requirements-workshop/releases)
+[![License](https://img.shields.io/github/license/ChrysFu/requirements-workshop?style=flat)](LICENSE)
+[![Language](https://img.shields.io/github/languages/top/ChrysFu/requirements-workshop?style=flat)](https://github.com/ChrysFu/requirements-workshop/search?l=Python)
+[![Stars](https://img.shields.io/github/stars/ChrysFu/requirements-workshop?style=flat)](https://github.com/ChrysFu/requirements-workshop/stargazers)
 
 </div>
 
@@ -27,71 +27,79 @@
 <details>
 <summary>Table of Contents</summary>
 
-- [Why it exists](#why-it-exists)
-- [How it works](#how-it-works)
-- [Before and after](#before-and-after)
-- [Installation](#installation)
-- [Invocation and replies](#invocation-and-replies)
-- [Complete dialogue examples](#complete-dialogue-examples)
-- [Optional PRD](#optional-prd)
-- [Combined workflow](#combined-workflow)
-- [Validation and measurement](#validation-and-measurement)
-- [Compatibility](#compatibility)
-- [License](#license)
+- [Why it exists](#en-why)
+- [What changed in 0.5](#en-features)
+- [How it works](#en-workflow)
+- [Installation](#en-installation)
+- [Invocation and replies](#en-usage)
+- [Optional outputs](#en-outputs)
+- [Examples and research](#en-evidence)
+- [Validation](#en-validation)
+- [Compatibility](#en-compatibility)
+- [License](#en-license)
 
 </details>
 
+<a id="en-why"></a>
+
 ### Why it exists
 
-`Requirements Workshop` is a Codex Skill plugin. Before planning or implementation begins, it uses short multi-turn question batches to confirm users, outcomes, scope, constraints, data, permissions, integrations, and acceptance criteria.
+`Requirements Workshop` is a portable Agent Skill distributed as a Codex plugin. Before planning or implementation, it uses short, adaptive question rounds to confirm the user, outcome, scope, data, permissions, integrations, constraints, and acceptance criteria that can materially change delivery.
 
-It addresses a more common failure than “not having a requirements document”: **product decisions hidden inside implementation assumptions**. The Skill preserves conversation context and confirmed decisions, reducing detail loss when a long discovery process is compressed into a one-shot form.
-
-> Before Codex starts building, turn an ambiguous request into a user-confirmed delivery boundary.
+It addresses a common failure mode: **implementation assumptions quietly becoming product decisions**. The Skill keeps confirmed decisions, exclusions, assumptions, risks, and open questions separate, then requires an explicit user confirmation before work begins.
 
 Use it to:
 
-- define a new product, application, or Skill from a broad idea;
+- define a new product, application, workflow, or Skill from a broad idea;
 - change an existing feature without expanding into unrelated modules;
-- define account, permission, refresh, failure, and compliance boundaries for an integration;
-- obtain explicit exclusions and testable acceptance criteria before implementation.
+- establish account, permission, refresh, failure, and compliance boundaries for an integration;
+- turn vague success language into observable acceptance criteria.
+
+<a id="en-features"></a>
+
+### What changed in 0.5
+
+| Capability | Behavior |
+|---|---|
+| Material-question ranking | Relevant unknowns are ranked by `impact x uncertainty`; low-value unknowns become declared assumptions or risks instead of consuming a round. |
+| Adaptive depth | Most workshops use 3-5 rounds; already narrow requests can finish in 1-2 without removing the final approval gate. |
+| Decision integrity | `Confirmed so far` now distinguishes confirmed decisions, exclusions, assumptions, conflicts, risks, and open questions. |
+| Compact interaction | Questions keep numbered `A/B/C...` choices, explicit multi-select support, custom answers, and replies such as `1B, 2D`. |
+| Optional decision record | A compact confirmation snapshot can be created after confirmation, but only when the user explicitly asks. |
+| Cross-agent installation | Standard Agent Skills metadata and a safe installer support the shared `.agents/skills/` convention. |
+| Executable quality checks | Example transcripts are evaluated for round order, cumulative confirmation, reply instructions, and the final confirmation prompt. |
+
+<a id="en-workflow"></a>
 
 ### How it works
 
 ```text
 Ambiguous request
-  -> 3-5 estimated focused rounds
-  -> compact replies such as 1B, 2D, 3A
-  -> Confirmed so far decision record
-  -> scope, exclusions, acceptance criteria, and risk summary
-  -> additions or final user confirmation
-  -> the originally authorized planning or implementation task
+  -> scan only relevant requirement dimensions
+  -> rank material unknowns by impact x uncertainty
+  -> run adaptive focused rounds with compact replies
+  -> maintain Confirmed so far + assumptions + conflicts
+  -> summarize scope, exclusions, acceptance, and risks
+  -> ask for additions and explicit confirmation
+  -> return to the originally authorized task
 ```
 
-Each round asks one to four high-value questions and uses `第 x 轮/共 y 轮：topic`. Codex explains any change to the estimated total. Reaching the estimated round count does not authorize work; the flow first asks:
+Every question batch uses `第 x 轮/共 y 轮：topic`. Reaching the estimated total never authorizes implementation. The flow first says:
 
 ```text
 基本需求已确认完毕。请确认是否还有需要补充的需求？
 ```
 
-### Before and after
+The coverage model is documented in [`coverage-model.md`](plugins/requirements-workshop/skills/requirements-workshop/references/coverage-model.md).
 
-| Coding directly from a vague request | Using Requirements Workshop |
-|---|---|
-| Inputs, users, and permissions are implementation assumptions | Users confirm inputs, roles, and authorization boundaries |
-| “Done” is usually a feature description | Acceptance criteria are testable |
-| New ideas can silently enter the first release | First release, future scope, and exclusions are separated |
-| Failure handling is decided during development | Failure, refresh, and retention behavior is confirmed first |
-| Rework decisions are hard to trace | `Confirmed so far` preserves decision provenance |
-
-See [Direct coding vs. Requirements Workshop](docs/direct-coding-vs-workshop.md) for a reproducible same-request comparison. It demonstrates decision timing and does not claim an unmeasured productivity gain.
+<a id="en-installation"></a>
 
 ### Installation
 
-The repository includes a Codex marketplace manifest. Clone and install it with:
+#### Codex plugin, recommended
 
 ```sh
-git clone https://github.com/ChrysFu-FndVent/requirements-workshop.git
+git clone https://github.com/ChrysFu/requirements-workshop.git
 cd requirements-workshop
 codex plugin marketplace add "$PWD"
 codex plugin add requirements-workshop@requirements-workshop-marketplace
@@ -99,9 +107,27 @@ codex plugin add requirements-workshop@requirements-workshop-marketplace
 
 Start a new Codex task after installation so the Skill is loaded.
 
+#### Generic Agent Skills client
+
+Install to the cross-client user directory:
+
+```sh
+python3 scripts/install_skill.py --scope user
+```
+
+Or install for one project:
+
+```sh
+python3 scripts/install_skill.py --scope project --project-root /path/to/project
+```
+
+The installer copies the canonical Skill and references to `.agents/skills/requirements-workshop` and refuses to overwrite an existing directory. See [installation and compatibility](docs/compatibility.md) for explicit destinations and client differences.
+
+<a id="en-usage"></a>
+
 ### Invocation and replies
 
-Explicit invocation:
+Explicit Codex invocation:
 
 ```text
 $requirements-workshop:requirements-workshop Help me define an AI job-search workbench.
@@ -110,58 +136,74 @@ $requirements-workshop:requirements-workshop Help me define an AI job-search wor
 Natural-language invocation:
 
 ```text
-使用 requirement-workshop 帮我梳理一个 YouTube 视频抓取 skill 的需求
+Use requirements-workshop to clarify a YouTube indexing Skill before implementation.
 ```
 
-Questions use numbers and `A/B/C...` choices, always ending with a custom option. Replies can stay compact:
+Reply without repeating the questions:
 
 ```text
-1B，2D，3A
-1E：Use a separate refresh schedule for each channel.
-4：The first search should complete within ten minutes.
+1B, 2D, 3A
+1E: Use a separate refresh schedule for each channel.
+2BC
 ```
 
-### Complete dialogue examples
+The Skill marks a question `可多选` when combined choices such as `2BC` are valid. Every option list ends with a custom answer.
 
-| Scenario | Initial vague request | Confirmed decisions |
+<a id="en-outputs"></a>
+
+### Optional outputs
+
+The default output is the confirmed conversation, not a file.
+
+| Output | Created when | Purpose |
 |---|---|---|
-| [New application](examples/new-app.md) | “Build an AI job-search workbench” | Users, job sources, storage, AI consent, first-release exclusions |
-| [Existing feature change](examples/existing-feature.md) | “Add sharing to the knowledge base” | Invitees, roles, verification, revocation, existing-content migration |
-| [External integration](examples/external-integration.md) | “Add YouTube videos to the knowledge base” | Connected/disconnected access, refresh, deduplication, failures, compliance |
+| Confirmation snapshot | The user explicitly requests it after confirmation | Compact decision record with IDs, included/excluded scope, acceptance criteria, assumptions, risks, and open questions |
+| PRD | The user explicitly requests a PRD after confirmation | Broader product document with Summary, Contacts, Background, Objective, Market Segment(s), Value Proposition(s), Solution, and Release |
 
-Each example contains four complete rounds, `Confirmed so far`, final confirmation, and a before/after rework boundary.
+Neither file is generated automatically. A snapshot does not replace a PRD, and a PRD request does not restart generic discovery.
 
-### Optional PRD
+<a id="en-evidence"></a>
 
-The Skill does not generate a PRD by default. Only when the user explicitly asks after confirmation does it create `PRD-[product-name].md` with Summary, Contacts, Background, Objective, Market Segment(s), Value Proposition(s), Solution, and Release. Unknown facts remain `TBD`, and generic discovery is not restarted.
+### Examples and research
 
-### Combined workflow
+| Scenario | Complete transcript | Confirmed boundary |
+|---|---|---|
+| New application | [AI job-search workbench](examples/new-app.md) | Users, sources, storage, AI consent, acceptance, exclusions |
+| Existing feature | [Knowledge-base sharing](examples/existing-feature.md) | Invitees, roles, verification, revocation, migration |
+| External integration | [YouTube indexing](examples/external-integration.md) | Connected/disconnected access, refresh, deduplication, failures, compliance |
 
-Requirements Workshop can serve as the requirements entry point for an application-generation Agent: confirm pages, data, permissions, integrations, and acceptance boundaries before handing the final contract to generation, testing, and retry stages.
+Version 0.5 draws on a source-linked review of eight active projects: GitHub Spec Kit, OpenSpec, BMAD, Superpowers, Agent OS, Claude Code Spec Workflow, Anthropic Skills, and the Agent Skills specification. Read the [landscape review and adoption decisions](docs/research-2026-08.md). It is a comparative repository review, not a productivity benchmark.
 
-See the [Requirements Workshop -> text-to-app-agent workflow](docs/text-to-app-agent-workflow.md). The companion repository is currently private, so its GitHub URL is visible only to authorized users; this repository does not present it as a public dependency.
+<a id="en-validation"></a>
 
-### Validation and measurement
-
-Local validation:
+### Validation
 
 ```sh
 python3 -m unittest discover -s tests -p "test_*.py" -v
+python3 scripts/evaluate_examples.py
 ```
 
-The repository test command does not depend on a machine-specific Skill installation path. CI validates the Skill contract, release metadata, marketplace path, license, and evidence documents on Python 3.11 and 3.12. The [measurement plan](docs/metrics.md) defines sources and interpretation for installs or clones, example engagement, new requirement categories, and Stars/unique-visitor conversion. New scenarios can be submitted through the repository issue form.
+The standard-library suite checks the interaction contract, negative cases, portable installer, metadata, marketplace resolution, documentation evidence, and complete example transcripts. CI runs on Python 3.11 and 3.12. The [measurement plan](docs/metrics.md) defines adoption metrics without adding analytics to the Skill.
+
+<a id="en-compatibility"></a>
 
 ### Compatibility
 
-This distribution relies on Codex plugin manifests, Skill discovery, and normal conversation flow, so it cannot be installed unchanged in another Agent. The core `SKILL.md` is a portable Markdown workflow that can be adapted for Agents with a similar Skill mechanism, but the target platform's installation, activation, and context access must be rewritten.
+Codex marketplace installation is the continuously tested path. The core folder follows the open Agent Skills format and can be installed into `.agents/skills/` for compatible clients. Host-specific namespaces, automatic activation, and context retention remain client behavior; see the [compatibility matrix](docs/compatibility.md).
 
-Codex plugin manifests currently expose no documented field for global keybindings or custom `/` commands, so this plugin uses its Skill identifier and natural-language activation.
+Codex currently exposes no documented plugin manifest field for a global keybinding or custom `/` command, so this project uses the Skill identifier and natural-language activation.
+
+See [CHANGELOG.md](CHANGELOG.md) for version history.
+
+<a id="en-license"></a>
 
 ### License
 
 Copyright (c) 2026 Cherys. Released under the [MIT License](LICENSE).
 
 <p align="right"><a href="#readme-top">Back to top</a></p>
+
+---
 
 <a id="简体中文"></a>
 
@@ -170,81 +212,107 @@ Copyright (c) 2026 Cherys. Released under the [MIT License](LICENSE).
 <details>
 <summary>目录</summary>
 
-- [为什么需要它](#为什么需要它)
-- [工作方式](#工作方式)
-- [使用前后](#使用前后)
-- [安装](#安装)
-- [调用与回答](#调用与回答)
-- [完整对话样例](#完整对话样例)
-- [可选 PRD](#可选-prd)
-- [组合工作流](#组合工作流)
-- [验证与衡量](#验证与衡量)
-- [兼容性](#兼容性)
-- [许可证](#许可证)
+- [为什么需要它](#zh-why)
+- [0.5 版本改进](#zh-features)
+- [工作方式](#zh-workflow)
+- [安装](#zh-installation)
+- [调用与回答](#zh-usage)
+- [可选输出](#zh-outputs)
+- [示例与调研](#zh-evidence)
+- [验证](#zh-validation)
+- [兼容性](#zh-compatibility)
+- [许可证](#zh-license)
 
 </details>
 
+<a id="zh-why"></a>
+
 ### 为什么需要它
 
-`Requirements Workshop` 是一个 Codex Skill 插件。它在规划或实现开始前，通过多轮短问题确认用户、目标、范围、约束、数据、权限、集成和验收标准。
+`Requirements Workshop` 是一个通过 Codex 插件分发、同时符合通用 Agent Skills 格式的 Skill。它在规划或实现前，通过短而自适应的多轮问题，确认会实质影响交付的用户、目标、范围、数据、权限、集成、约束和验收标准。
 
-它解决的不是“不会写需求文档”，而是更常见的问题：**模糊请求中的产品决定被实现细节悄悄替代**。Skill 保留对话上下文与已确认的决策记录，降低将长篇需求盘点压缩为一次性表单时遗漏细节的风险。
-
-> 让 Codex 在动手前，把模糊需求变成经过用户确认的实施边界。
+它针对一个常见问题：**实现假设悄悄变成产品决定**。Skill 将已确认决定、排除项、假设、风险和开放问题分开记录，并在开始工作前要求用户明确确认。
 
 适合以下场景：
 
-- 从模糊想法定义一个新产品、应用或 Skill；
-- 修改已有功能，但不希望范围扩散到无关模块；
-- 接入外部平台，需要确认账号、权限、刷新、失败和合规边界；
-- 在实现前获得明确的排除项和可测试验收标准。
+- 从模糊想法定义新产品、应用、工作流或 Skill；
+- 修改已有功能，同时避免范围扩散到无关模块；
+- 确定外部集成的账号、权限、刷新、失败和合规边界；
+- 将模糊的成功描述转换为可观察的验收标准。
+
+<a id="zh-features"></a>
+
+### 0.5 版本改进
+
+| 能力 | 行为 |
+|---|---|
+| 高价值问题排序 | 按 `影响 × 不确定性` 排序相关未知项；低价值未知项记录为明确假设或风险，不占用问答轮次。 |
+| 自适应深度 | 多数讨论使用 3-5 轮；范围已经明确的任务可在 1-2 轮完成，但最终批准门不会省略。 |
+| 决策完整性 | `Confirmed so far` 现在明确区分已确认决定、排除项、假设、冲突、风险与开放问题。 |
+| 简洁交互 | 保留题号、`A/B/C...` 选项、明确的多选支持、自定义输入，以及 `1B，2D` 形式的快速回复。 |
+| 可选决策记录 | 用户明确要求后，才会生成精简的需求确认快照。 |
+| 跨 Agent 安装 | 标准 Agent Skills 元数据和安全安装器支持通用 `.agents/skills/` 目录。 |
+| 可执行质量检查 | 自动检查示例中的轮次顺序、累计确认、回答提示和最终确认问题。 |
+
+<a id="zh-workflow"></a>
 
 ### 工作方式
 
 ```text
 模糊请求
-  -> 预计 3-5 轮聚焦问题
-  -> 用户用 1B、2D、3A 快速回答
-  -> Confirmed so far 持续记录决定
+  -> 只扫描相关需求维度
+  -> 按影响 × 不确定性排序关键未知项
+  -> 用简洁回复完成自适应聚焦问答
+  -> 维护 Confirmed so far、假设与冲突记录
   -> 汇总范围、排除项、验收标准和风险
-  -> 用户补充或最终确认
-  -> 回到原先授权的规划或实现任务
+  -> 询问补充并获得明确确认
+  -> 回到用户原先授权的任务
 ```
 
-每轮只询问 1-4 个高价值问题，并显示 `第 x 轮/共 y 轮：主题`。预计轮数发生变化时，Codex 会先解释原因。到达预计轮数不代表自动开工；必须先出现：
+每批问题使用 `第 x 轮/共 y 轮：主题`。达到预计轮数不代表可以开始实现，流程必须先询问：
 
 ```text
 基本需求已确认完毕。请确认是否还有需要补充的需求？
 ```
 
-### 使用前后
+完整的覆盖模型见 [`coverage-model.md`](plugins/requirements-workshop/skills/requirements-workshop/references/coverage-model.md)。
 
-| 直接从模糊请求编码 | 使用 Requirements Workshop |
-|---|---|
-| 输入、用户和权限由实现者猜测 | 用户逐项确认输入、角色与授权边界 |
-| “完成”通常只有功能描述 | 形成可测试的验收标准 |
-| 新想法容易混入首版 | 明确首版、未来范围和排除项 |
-| 失败处理在开发中临时决定 | 在实现前确认失败、刷新与数据保留策略 |
-| 返工原因难以追溯 | `Confirmed so far` 保留决策来源 |
-
-查看可复现的[同一个模糊请求：直接编码 vs Requirements Workshop](docs/direct-coding-vs-workshop.md)。该对比用于展示决策时机，不宣称未经测量的效率提升。
+<a id="zh-installation"></a>
 
 ### 安装
 
-仓库自带 Codex marketplace 清单。克隆后执行：
+#### Codex 插件，推荐方式
 
 ```sh
-git clone https://github.com/ChrysFu-FndVent/requirements-workshop.git
+git clone https://github.com/ChrysFu/requirements-workshop.git
 cd requirements-workshop
 codex plugin marketplace add "$PWD"
 codex plugin add requirements-workshop@requirements-workshop-marketplace
 ```
 
-安装后开启一个新的 Codex 任务，使插件 Skill 被加载。
+安装后新建一个 Codex 任务，使 Skill 被加载。
+
+#### 通用 Agent Skills 客户端
+
+安装到跨客户端用户目录：
+
+```sh
+python3 scripts/install_skill.py --scope user
+```
+
+或只安装到一个项目：
+
+```sh
+python3 scripts/install_skill.py --scope project --project-root /path/to/project
+```
+
+安装器会将规范 Skill 和 references 复制到 `.agents/skills/requirements-workshop`，并拒绝覆盖已有目录。指定客户端目录和平台差异见[安装与兼容性说明](docs/compatibility.md)。
+
+<a id="zh-usage"></a>
 
 ### 调用与回答
 
-显式调用：
+Codex 显式调用：
 
 ```text
 $requirements-workshop:requirements-workshop 帮我梳理一个 AI 求职工作台的需求。
@@ -253,57 +321,69 @@ $requirements-workshop:requirements-workshop 帮我梳理一个 AI 求职工作�
 自然语言调用：
 
 ```text
-使用 requirement-workshop 帮我梳理一个 YouTube 视频抓取 skill 的需求
+使用 requirements-workshop，在实现前帮我梳理一个 YouTube 内容索引 Skill 的需求。
 ```
 
-问题使用题号和 `A/B/C...` 选项，最后一个选项始终允许自定义补充。回复时无需复制问题：
+无需复制问题，直接回复：
 
 ```text
 1B，2D，3A
 1E：我希望按频道分别设置刷新频率。
-4：首版应在十分钟内完成首次检索。
+2BC
 ```
 
-### 完整对话样例
+允许组合选择时，问题会明确标记 `可多选`；每组选择始终保留自定义输入。
 
-| 场景 | 初始模糊请求 | 最终确认重点 |
+<a id="zh-outputs"></a>
+
+### 可选输出
+
+默认输出是经过确认的对话，而不是文件。
+
+| 输出 | 生成条件 | 用途 |
 |---|---|---|
-| [新应用](examples/new-app.md) | “做一个 AI 求职工作台” | 用户、职位来源、数据存储、AI 确认点、首版排除项 |
-| [已有功能改造](examples/existing-feature.md) | “给知识库增加共享功能” | 邀请对象、权限、验证、撤销、存量内容迁移 |
-| [外部平台集成](examples/external-integration.md) | “抓取 YouTube 视频加入知识库” | 登录前后能力、刷新、去重、失败处理、合规边界 |
+| 需求确认快照 | 需求确认后，用户明确要求 | 带编号的精简决策记录，包含范围、排除项、验收标准、假设、风险和开放问题 |
+| PRD | 需求确认后，用户明确要求 PRD | 包含摘要、联系人、背景、目标、市场细分、价值主张、解决方案和发布计划的完整产品文档 |
 
-三份样例都包含完整四轮问答、`Confirmed so far`、最终确认和使用前后的返工边界差异。
+两类文件都不会自动生成。确认快照不会替代 PRD，明确要求 PRD 后也不会重新开启泛泛的需求访谈。
 
-### 可选 PRD
+<a id="zh-evidence"></a>
 
-Skill 默认不生成 PRD。只有用户在需求确认后明确要求“生成 PRD”时，才创建 `PRD-[产品名].md`，包含摘要、联系人、背景、目标、市场细分、价值主张、解决方案和发布计划。未确认事实标为 `TBD`，不会重新开启泛泛的需求访谈。
+### 示例与调研
 
-### 组合工作流
+| 场景 | 完整对话 | 最终确认边界 |
+|---|---|---|
+| 新应用 | [AI 求职工作台](examples/new-app.md) | 用户、来源、存储、AI 确认点、验收标准和排除项 |
+| 已有功能 | [知识库共享](examples/existing-feature.md) | 邀请对象、角色、验证、撤销和迁移 |
+| 外部集成 | [YouTube 内容索引](examples/external-integration.md) | 登录前后能力、刷新、去重、失败与合规边界 |
 
-Requirements Workshop 可以作为应用生成 Agent 的前置需求入口：先确认页面、数据、权限、集成与验收边界，再将最终确认交给生成、测试和重试流程。
+0.5 版本基于 8 个活跃项目的一手资料调研：GitHub Spec Kit、OpenSpec、BMAD、Superpowers、Agent OS、Claude Code Spec Workflow、Anthropic Skills 和 Agent Skills 规范。查看[项目对比、来源链接与采纳决策](docs/research-2026-08.md)。该内容属于仓库级对比调研，不是效率基准测试。
 
-查看 [Requirements Workshop -> text-to-app-agent 工作链](docs/text-to-app-agent-workflow.md)。伴随仓库目前为私有仓库，因此其 GitHub 地址只对已授权用户可见；本仓库没有将它伪装成公开依赖。
+<a id="zh-validation"></a>
 
-### 验证与衡量
-
-本地验证：
+### 验证
 
 ```sh
 python3 -m unittest discover -s tests -p "test_*.py" -v
+python3 scripts/evaluate_examples.py
 ```
 
-仓库测试不依赖本机 Skill 安装路径。CI 在 Python 3.11 和 3.12 上验证 Skill 协议、发布元数据、marketplace 路径、许可证和文档证据。项目的[指标手册](docs/metrics.md)定义了安装或克隆量、样例访问、新需求类型和 Stars/独立访问转化的来源与口径；新的需求场景可通过仓库 Issue 表单提交。
+标准库测试覆盖交互协议、负向用例、跨 Agent 安装器、元数据、Marketplace 解析、文档证据和完整示例。CI 在 Python 3.11 与 3.12 上执行。项目的[指标手册](docs/metrics.md)在不向 Skill 加入分析代码的前提下定义采用指标。
+
+<a id="zh-compatibility"></a>
 
 ### 兼容性
 
-本发布包依赖 Codex 的插件清单、Skill 发现能力和普通对话流，因此不能原样安装到其他 Agent。核心 `SKILL.md` 是可移植的 Markdown 流程，可适配具有类似 Skill 机制的 Agent，但必须改写目标平台的安装、触发和上下文访问方式。
+Codex Marketplace 是持续执行端到端验证的主要安装方式。核心目录符合开放 Agent Skills 格式，可安装到兼容客户端的 `.agents/skills/`。Skill 命名空间、自动触发和上下文保留由宿主客户端决定，详见[兼容性矩阵](docs/compatibility.md)。
 
-Codex 插件清单当前没有已文档化的全局快捷键或自定义 `/` 命令字段，所以本插件使用 Skill 标识和自然语言触发。
+Codex 当前没有公开的插件清单字段可定义全局快捷键或自定义 `/` 命令，因此本项目使用 Skill 标识和自然语言触发。
+
+版本历史见 [CHANGELOG.md](CHANGELOG.md)。
+
+<a id="zh-license"></a>
 
 ### 许可证
 
 Copyright (c) 2026 Cherys。项目采用 [MIT License](LICENSE)。
 
 <p align="right"><a href="#readme-top">返回顶部</a></p>
-
----

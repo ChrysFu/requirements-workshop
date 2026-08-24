@@ -2,7 +2,7 @@
 
 This document defines a real handoff contract between this public requirements plugin and the companion `text-to-app-agent` workflow.
 
-> The companion repository is currently private. Its GitHub URL is accessible only to authorized users: https://github.com/ChrysFu-FndVent/text-to-app-agent
+> The companion repository is currently private. Its GitHub URL is accessible only to authorized users: https://github.com/ChrysFu/text-to-app-agent
 
 ## Workflow
 

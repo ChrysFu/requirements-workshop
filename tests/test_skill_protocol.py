@@ -8,6 +8,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 import unittest
 
 
@@ -17,6 +20,8 @@ SKILL_PATH = PLUGIN_ROOT / "skills" / "requirements-workshop" / "SKILL.md"
 MANIFEST_PATH = PLUGIN_ROOT / ".codex-plugin" / "plugin.json"
 MARKETPLACE_PATH = REPO_ROOT / ".agents" / "plugins" / "marketplace.json"
 README_PATH = REPO_ROOT / "README.md"
+EVALUATOR_PATH = REPO_ROOT / "scripts" / "evaluate_examples.py"
+INSTALLER_PATH = REPO_ROOT / "scripts" / "install_skill.py"
 
 
 class RequirementsWorkshopProtocolTests(unittest.TestCase):
@@ -42,6 +47,16 @@ class RequirementsWorkshopProtocolTests(unittest.TestCase):
         self.assertIn("Generate a PRD only when the user explicitly requests one", self.skill)
         self.assertIn("PRD-[product-name].md", self.skill)
 
+    def test_prioritizes_material_unknowns_and_tracks_assumptions(self) -> None:
+        self.assertIn("impact x uncertainty", self.skill.lower())
+        self.assertIn("assumption", self.skill.lower())
+        self.assertIn("conflict", self.skill.lower())
+
+    def test_confirmation_snapshot_is_explicit_and_optional(self) -> None:
+        self.assertIn("confirmation snapshot", self.skill.lower())
+        self.assertIn("only when the user explicitly requests", self.skill)
+        self.assertIn("references/confirmation-snapshot.md", self.skill)
+
 
 class RepositoryStructureTests(unittest.TestCase):
     def test_plugin_manifest_has_release_metadata(self) -> None:
@@ -51,8 +66,16 @@ class RepositoryStructureTests(unittest.TestCase):
         self.assertEqual(manifest["author"]["name"], "Cherys")
         self.assertNotEqual(manifest["interface"]["developerName"], "Local developer")
         self.assertEqual(manifest["license"], "MIT")
-        self.assertEqual(manifest["repository"], "https://github.com/ChrysFu-FndVent/requirements-workshop")
+        self.assertEqual(manifest["version"], "0.5.0")
+        self.assertEqual(manifest["repository"], "https://github.com/ChrysFu/requirements-workshop")
         self.assertIn("requirements-engineering", manifest["keywords"])
+
+    def test_skill_uses_portable_agent_skills_metadata(self) -> None:
+        skill = SKILL_PATH.read_text(encoding="utf-8")
+
+        self.assertIn("license: MIT", skill)
+        self.assertIn("compatibility:", skill)
+        self.assertIn('version: "0.5.0"', skill)
 
     def test_marketplace_entry_resolves_to_plugin(self) -> None:
         marketplace = json.loads(MARKETPLACE_PATH.read_text(encoding="utf-8"))
@@ -76,6 +99,8 @@ class RepositoryStructureTests(unittest.TestCase):
             "codex plugin add requirements-workshop@requirements-workshop-marketplace",
             readme,
         )
+        self.assertIn("https://github.com/ChrysFu/requirements-workshop.git", readme)
+        self.assertNotIn("ChrysFu-FndVent", readme)
         self.assertNotIn("/Users/", readme)
 
     def test_repository_does_not_name_an_external_prd_skill(self) -> None:
@@ -98,9 +123,89 @@ class RepositoryStructureTests(unittest.TestCase):
             "docs/direct-coding-vs-workshop.md",
             "docs/text-to-app-agent-workflow.md",
             "docs/metrics.md",
+            "docs/research-2026-08.md",
+            "docs/compatibility.md",
+            "plugins/requirements-workshop/skills/requirements-workshop/references/coverage-model.md",
+            "plugins/requirements-workshop/skills/requirements-workshop/references/confirmation-snapshot.md",
         ):
             with self.subTest(relative_path=relative_path):
                 self.assertTrue((REPO_ROOT / relative_path).is_file())
+
+
+class ExampleEvaluatorTests(unittest.TestCase):
+    def run_evaluator(self, *paths: Path) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(EVALUATOR_PATH), *(str(path) for path in paths)],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+
+    def test_complete_examples_pass_protocol_evaluation(self) -> None:
+        result = self.run_evaluator()
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("3 example(s) passed", result.stdout)
+
+    def test_missing_running_confirmation_is_rejected(self) -> None:
+        source = (REPO_ROOT / "examples" / "new-app.md").read_text(encoding="utf-8")
+        broken = source.replace("Confirmed so far:", "Progress:", 1)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "broken.md"
+            path.write_text(broken, encoding="utf-8")
+            result = self.run_evaluator(path)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("missing 'Confirmed so far:'", result.stdout)
+
+    def test_inconsistent_round_total_is_rejected(self) -> None:
+        source = (REPO_ROOT / "examples" / "existing-feature.md").read_text(encoding="utf-8")
+        broken = source.replace("第 3 轮/共 4 轮", "第 3 轮/共 5 轮", 1)
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "broken.md"
+            path.write_text(broken, encoding="utf-8")
+            result = self.run_evaluator(path)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("inconsistent total", result.stdout)
+
+
+class PortableInstallerTests(unittest.TestCase):
+    def run_installer(self, *arguments: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [sys.executable, str(INSTALLER_PATH), *arguments],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            check=False,
+            text=True,
+        )
+
+    def test_installs_skill_and_references_to_explicit_target(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            target = Path(temp_dir) / "requirements-workshop"
+            result = self.run_installer("--target", str(target))
+
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue((target / "SKILL.md").is_file())
+            self.assertTrue((target / "references" / "coverage-model.md").is_file())
+            self.assertTrue(
+                (target / "references" / "confirmation-snapshot.md").is_file()
+            )
+
+    def test_refuses_to_overwrite_existing_target(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            target = Path(temp_dir) / "requirements-workshop"
+            target.mkdir()
+            marker = target / "user-file.txt"
+            marker.write_text("preserve", encoding="utf-8")
+            result = self.run_installer("--target", str(target))
+
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("already exists", result.stderr)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "preserve")
 
 
 if __name__ == "__main__":

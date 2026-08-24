@@ -1,14 +1,14 @@
 {
   "name": "requirements-workshop",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Turn ambiguous requests into user-confirmed delivery boundaries before Codex starts building.",
   "author": {
     "name": "Cherys",
     "email": "cherys.fu@qq.com",
-    "url": "https://github.com/ChrysFu-FndVent"
+    "url": "https://github.com/ChrysFu"
   },
-  "homepage": "https://github.com/ChrysFu-FndVent/requirements-workshop#readme",
-  "repository": "https://github.com/ChrysFu-FndVent/requirements-workshop",
+  "homepage": "https://github.com/ChrysFu/requirements-workshop#readme",
+  "repository": "https://github.com/ChrysFu/requirements-workshop",
   "license": "MIT",
   "keywords": [
     "codex",
@@ -25,10 +25,11 @@
     "developerName": "Cherys",
     "category": "Productivity",
     "capabilities": ["Interactive", "Read", "Write"],
-    "websiteURL": "https://github.com/ChrysFu-FndVent/requirements-workshop",
+    "websiteURL": "https://github.com/ChrysFu/requirements-workshop",
     "defaultPrompt": [
       "Clarify this product idea before implementation.",
       "Confirm the scope of this development task.",
+      "Confirm these requirements and create a decision snapshot.",
       "Clarify this feature, then generate a PRD."
     ],
     "brandColor": "#0F766E"

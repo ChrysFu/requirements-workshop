@@ -2,6 +2,10 @@
 
 All notable project changes are documented here. Versions follow semantic versioning.
 
+## [Unreleased]
+
+- Explain unclear questions immediately with a concrete example, retaining answered choices and the current round.
+
 ## [0.5.0] - 2026-08-24
 
 ### Added

@@ -36,9 +36,15 @@ $requirements-workshop:requirements-workshop We need to decide the scope of this
 4. Make options mutually exclusive unless the question explicitly says `可多选`. For multi-select questions, accept combinations such as `2BC`. Always accept `1B, 2D`, `1E: <custom answer>`, or a numbered free-text response.
 5. For a material tradeoff, show one recommended option and one short reason. Add one plain-language sentence explaining why the decision matters.
 6. End every batch with a compact reply instruction such as `可直接回复：1B，2D，3A；如选其他，写作 1E：你的补充。`
-7. Begin every later turn with a short `Confirmed so far` list. Maintain a decision ledger in working memory with confirmed decisions, explicit exclusions, assumptions, risks, and open questions.
+7. Begin later turns with a short `Confirmed so far` list, except when clarification comes first (below). Maintain a decision ledger in working memory with confirmed decisions, explicit exclusions, assumptions, risks, and open questions.
 8. Never silently promote an assumption to a confirmed requirement. If a new answer creates a conflict with an earlier decision, name the conflict and ask one focused reconciliation question before continuing.
 9. Do not repeat answered questions. When the user inserts a side question, answer it, preserve the ledger, and return to the current round.
+
+## Clarification comes first
+
+When the user signals confusion (e.g. “没听懂”, “没理解”, “什么意思”, “what does that mean?”), start the very next reply with a plain-language explanation, even in the final round. Identify the unclear question from its number or context. Give one example from the user's situation and explain what changes and what stays the same. If the reference is ambiguous, ask which part they mean.
+
+Preserve all clear answers in the same message. Treat confusion as an open question, keeping the original round and question number. Ask only for the unresolved choice, using concrete outcomes. If the user already described the desired behavior, acknowledge it and continue. If confusion persists, switch examples or show a before/after comparison.
 
 ## Confirmation gate
 

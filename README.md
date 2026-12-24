@@ -191,7 +191,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 python3 scripts/evaluate_examples.py
 ```
 
-标准库测试覆盖交互协议、负向用例、跨 Agent 安装器、元数据、Marketplace 解析、文档证据和完整示例。CI 在 Python 3.11 与 3.12 上执行。项目的[指标手册](docs/metrics.md)在不向 Skill 加入分析代码的前提下定义采用指标。
+示例校验器仅从最后一轮后的 Confirmation 章节读取确认字段，避免把讨论草稿当成最终决定。标准库测试覆盖交互协议、负向用例、跨 Agent 安装器、元数据、Marketplace 解析、文档证据和完整示例。CI 在 Python 3.11 与 3.12 上执行。项目的[指标手册](docs/metrics.md)在不向 Skill 加入分析代码的前提下定义采用指标。
 
 <a id="zh-compatibility"></a>
 
@@ -384,7 +384,7 @@ python3 -m unittest discover -s tests -p "test_*.py" -v
 python3 scripts/evaluate_examples.py
 ```
 
-The standard-library suite checks the interaction contract, negative cases, portable installer, metadata, marketplace resolution, documentation evidence, and complete example transcripts. CI runs on Python 3.11 and 3.12. The [measurement plan](docs/metrics.md) defines adoption metrics without adding analytics to the Skill.
+The example validator checks confirmation fields only in the final Confirmation section after the last round, so earlier drafts cannot satisfy them. The standard-library suite checks the interaction contract, negative cases, portable installer, metadata, marketplace resolution, documentation evidence, and complete example transcripts. CI runs on Python 3.11 and 3.12. The [measurement plan](docs/metrics.md) defines adoption metrics without adding analytics to the Skill.
 
 <a id="en-compatibility"></a>
 

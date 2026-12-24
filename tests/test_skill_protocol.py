@@ -148,6 +148,17 @@ class ExampleEvaluatorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("3 example(s) passed", result.stdout)
 
+    def test_draft_criteria_cannot_replace_final_criteria(self) -> None:
+        source = (REPO_ROOT / "examples/new-app.md").read_text(encoding="utf-8")
+        broken = source.replace("Acceptance criteria:", "Draft:", 1)
+        with tempfile.TemporaryDirectory() as temp_dir:
+            path = Path(temp_dir) / "draft.md"
+            path.write_text("- Acceptance criteria: draft only\n" + broken, encoding="utf-8")
+            result = self.run_evaluator(path)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("final confirmation is missing 'Acceptance criteria:'", result.stdout)
+
     def test_missing_running_confirmation_is_rejected(self) -> None:
         source = (REPO_ROOT / "examples" / "new-app.md").read_text(encoding="utf-8")
         broken = source.replace("Confirmed so far:", "Progress:", 1)

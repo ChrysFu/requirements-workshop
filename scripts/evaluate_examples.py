@@ -67,14 +67,18 @@ def evaluate(path: Path) -> list[str]:
         if item.number > 1 and "Confirmed so far:" not in item.body:
             errors.append(f"round {item.number} is missing 'Confirmed so far:'")
 
-    if "## Confirmation" not in text:
+    # Earlier drafts and later comparison tables are not the final decision.
+    sections = re.split(r"^##[ \t]+Confirmation[ \t]*$", rounds[-1].body, flags=re.MULTILINE)
+    if len(sections) == 1:
         errors.append("has no final Confirmation section")
-    if "基本需求已确认完毕。" not in text:
+        return errors
+    confirmation = re.split(r"^#{1,2}[ \t]+", sections[-1], maxsplit=1, flags=re.MULTILINE)[0]
+    if "基本需求已确认完毕。" not in confirmation:
         errors.append("has no basic-requirements-complete signal")
-    if "请确认是否还有需要补充的需求？" not in text:
+    if "请确认是否还有需要补充的需求？" not in confirmation:
         errors.append("has no additions prompt")
     for label in REQUIRED_CONFIRMATION_LABELS:
-        if label not in text:
+        if label not in confirmation:
             errors.append(f"final confirmation is missing '{label}'")
 
     return errors
